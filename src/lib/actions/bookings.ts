@@ -12,6 +12,7 @@ import { createClient } from "@/lib/supabase/server";
 import { BookingExtrasField, BookingSchema, type BookingFormState } from "@/lib/validations";
 import { formatKes } from "@/lib/payments/balance";
 import { parseLiquorPicks, pendingDrinksTotal, priceLiquorPicks } from "@/lib/liquor";
+import { LIQUOR_ENABLED } from "@/lib/features";
 import { quoteBooking } from "@/lib/vehicle-display";
 import type { BookingStatus, PaymentStatus } from "@/lib/types";
 
@@ -44,7 +45,8 @@ export async function submitBooking(
   // M-Pesa amount below — they're just recorded on the booking.
   const extraPicks = BookingExtrasField.parse(formData.get("extras") ?? undefined);
   // Kifaru Liquor drinks, by contrast, ARE paid now: same M-Pesa prompt as the car.
-  const drinkPicks = parseLiquorPicks(formData.get("drinks"));
+  // While Kifaru Liquor is closed (LIQUOR_ENABLED off), drinks are ignored.
+  const drinkPicks = LIQUOR_ENABLED ? parseLiquorPicks(formData.get("drinks")) : [];
 
   if (!isSupabaseConfigured) {
     return {

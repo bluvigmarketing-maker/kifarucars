@@ -9,6 +9,7 @@ import { drinksTotal, LiquorPicker, type DrinkPicks } from "@/components/site/Li
 import { getBookingPaymentStatus, retryBookingPayment, submitBooking } from "@/lib/actions/bookings";
 import { daysInclusive, formatDisplayDate } from "@/lib/booking-dates";
 import { cn } from "@/lib/cn";
+import { LIQUOR_ENABLED } from "@/lib/features";
 import { formatKes } from "@/lib/payments/balance";
 import { BUSINESS } from "@/lib/placeholder-data";
 import {
@@ -356,13 +357,34 @@ function BookingFlow({ vehicle, unavailable, onlinePayment, extras, onStartOver 
               ) : null}
             </div>
 
+            {!LIQUOR_ENABLED ? (
+              <div
+                role="note"
+                className="flex gap-3 rounded-xl border border-gold-400/60 bg-gold-300/15 px-4 py-3 text-sm dark:border-gold-400/40 dark:bg-gold-400/10"
+              >
+                <Wine size={18} className="mt-0.5 flex-shrink-0 text-burgundy-600 dark:text-burgundy-400" />
+                <div>
+                  <p className="font-medium text-charcoal-900 dark:text-white">
+                    Kifaru Liquor drinks are unavailable for now
+                  </p>
+                  <p className="mt-0.5 text-charcoal-600 dark:text-charcoal-300">
+                    Our Kifaru Liquor shop is temporarily closed for maintenance, so drinks can&apos;t be added to
+                    bookings at the moment. We&apos;re sorry for the inconvenience. Your car booking works as normal.
+                  </p>
+                </div>
+              </div>
+            ) : null}
+
+            {LIQUOR_ENABLED || extras.length > 0 ? (
             <fieldset>
                 <legend className="flex items-center gap-1.5 text-sm font-medium text-charcoal-700 dark:text-charcoal-300">
                   <ShoppingBag size={15} className="text-gold-600 dark:text-gold-400" />
                   Would you like extra options with your car?
                 </legend>
                 <p className="mt-0.5 text-xs text-charcoal-500 dark:text-charcoal-400">
-                  Drinks from Kifaru Liquor, paid together with your car and ready when you pick it up.
+                  {LIQUOR_ENABLED
+                    ? "Drinks from Kifaru Liquor, paid together with your car and ready when you pick it up."
+                    : "Extras ready and waiting when you pick up your car."}
                 </p>
                 <div className="mt-2 grid grid-cols-2 gap-2">
                   {(["yes", "no"] as const).map((answer) => (
@@ -384,11 +406,12 @@ function BookingFlow({ vehicle, unavailable, onlinePayment, extras, onStartOver 
                 </div>
                 {wantsExtras === "yes" ? (
                   <div className="mt-3 space-y-3">
-                    <LiquorPicker picks={drinkPicks} onChange={setDrinkPicks} />
+                    {LIQUOR_ENABLED ? <LiquorPicker picks={drinkPicks} onChange={setDrinkPicks} /> : null}
                     <ExtrasPicker extras={extras} quantities={extraQuantities} onChange={setExtraQuantities} />
                   </div>
                 ) : null}
             </fieldset>
+            ) : null}
 
             <div className="space-y-4">
               <div>
