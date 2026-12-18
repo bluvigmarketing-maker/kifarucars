@@ -57,3 +57,14 @@ body {
   color: var(--foreground);
   font-family: var(--font-sans);
 }
+
+/* Road-trip section: the dashed centre line scrolls down like road passing
+   under the car. Used via motion-safe:animate-[road-dash_...]. */
+@keyframes road-dash {
+  from {
+    background-position: 0 0;
+  }
+  to {
+    background-position: 0 64px;
+  }
+}

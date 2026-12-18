@@ -1,6 +1,7 @@
 import { Hero } from "@/components/site/Hero";
 import { FleetSection } from "@/components/site/FleetSection";
 import { ServicesSection } from "@/components/site/ServicesSection";
+import { RoadTripSection } from "@/components/site/RoadTripSection";
 import { AboutSection } from "@/components/site/AboutSection";
 import { WhyChooseUs } from "@/components/site/WhyChooseUs";
 import { ReviewsSection } from "@/components/site/ReviewsSection";
@@ -18,6 +19,7 @@ export default async function HomePage() {
     <>
       <Hero />
       <FleetSection vehicles={vehicles} categories={categories} />
+      <RoadTripSection />
       <ServicesSection />
       <AboutSection />
       <WhyChooseUs />
