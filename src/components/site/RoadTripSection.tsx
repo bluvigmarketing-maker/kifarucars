@@ -69,10 +69,10 @@ export function RoadTripSection() {
           <div className="max-w-xl">
             <p className="text-sm font-semibold uppercase tracking-widest text-gold-400">On the road</p>
             <h2 id="road-trip-title" className="mt-3 font-display text-3xl leading-tight sm:text-4xl">
-              Open highway. Clear skies. Your hands on the wheel.
+              Nairobi to Nanyuki
             </h2>
             <p className="mt-5 text-charcoal-300">
-              This is what a Kifaru trip looks like from the driver&apos;s seat: smooth tarmac, tall trees on
+              The drive from Nairobi to Nanyuki, from the driver&apos;s seat of a Kifaru car: smooth tarmac, tall trees on
               either side, and a car you can trust for the long stretch. Upcountry run or weekend getaway, take
               the wheel yourself or sit back with one of our professional chauffeurs.
             </p>
@@ -110,7 +110,7 @@ export function RoadTripSection() {
                 preload="metadata"
                 onPlay={() => setPlaying(true)}
                 onPause={() => setPlaying(false)}
-                aria-label="Driving along an open, tree-lined highway on a sunny day"
+                aria-label="Driving from Nairobi to Nanyuki along an open, tree-lined highway on a sunny day"
                 className="h-full w-full object-cover"
               />
 
