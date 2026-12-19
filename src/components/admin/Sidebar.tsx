@@ -8,6 +8,7 @@ import {
   ClipboardList,
   CupSoda,
   FileClock,
+  FileText,
   Hourglass,
   LayoutDashboard,
   LogOut,
@@ -34,6 +35,7 @@ const CAR_HIRE_ITEMS = [
   { label: "Lease records", href: "/kifaruadmin/leases", Icon: FileClock },
   { label: "Extensions", href: "/kifaruadmin/extension-requests", Icon: Hourglass },
   { label: "Payments", href: "/kifaruadmin/payments", Icon: Wallet },
+  { label: "Invoices", href: "/kifaruadmin/invoices", Icon: FileText },
   { label: "Enquiries", href: "/kifaruadmin/enquiries", Icon: MessageSquare },
   { label: "Reviews", href: "/kifaruadmin/reviews", Icon: Star },
 ];

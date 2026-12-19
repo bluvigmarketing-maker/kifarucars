@@ -140,10 +140,26 @@ function invoiceFor(payment: PaymentRow, drinks: DrinkLine[] = []): (InvoiceData
   return null;
 }
 
-async function sendPaymentInvoice(payment: PaymentRow) {
-  if (payment.invoice_sent_at || !(await isEmailReady())) return;
+/**
+ * The full invoice for one paid car-hire payment (booking or lease),
+ * exactly as it's emailed: drinks paid with the car and pickup extras
+ * included. Null if the payment isn't paid or isn't a car-hire payment.
+ * Used by the admin Invoices tab to download invoices.
+ */
+export async function getPaymentInvoice(paymentId: string): Promise<InvoiceData | null> {
   const admin = createAdminClient();
+  const { data } = await admin.from("payments").select(PAYMENT_SELECT).eq("id", paymentId).maybeSingle();
+  const payment = data as PaymentRow | null;
+  if (!payment || payment.status !== "paid") return null;
+  return assembleInvoice(admin, payment);
+}
 
+// invoiceFor plus the related rows it needs (Kifaru Liquor drinks paid in
+// the same payment, and pickup extras listed for reference).
+async function assembleInvoice(
+  admin: ReturnType<typeof createAdminClient>,
+  payment: PaymentRow
+): Promise<(InvoiceData & { email: string | null }) | null> {
   let drinks: DrinkLine[] = [];
   if (payment.booking) {
     // Errors ignored: a liquor-table problem must never stop the invoice.
@@ -156,7 +172,7 @@ async function sendPaymentInvoice(payment: PaymentRow) {
   }
 
   const invoice = invoiceFor(payment, drinks);
-  if (!invoice?.email) return;
+  if (!invoice) return null;
 
   if (payment.booking) {
     // Separate query, errors ignored: an extras problem (or 0013 not run
@@ -170,6 +186,17 @@ async function sendPaymentInvoice(payment: PaymentRow) {
       amount: Number(e.unit_price) * e.quantity,
     }));
   }
+  return invoice;
+}
+
+async function sendPaymentInvoice(payment: PaymentRow) {
+  if (payment.invoice_sent_at || !(await isEmailReady())) return;
+  const admin = createAdminClient();
+
+  const assembled = await assembleInvoice(admin, payment);
+  if (!assembled?.email) return;
+  const invoice = { ...assembled, email: assembled.email };
+
   // Claim the send so the callback and a concurrent poll can't both email.
   const { data: claimed } = await admin
     .from("payments")
